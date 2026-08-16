@@ -1,0 +1,68 @@
+<!-- 연습 3 — 움직이기(자바스크립트)
+     버튼을 누르면 글자가 바뀝니다.
+     이 파일 하나에 HTML · CSS · JS 가 다 들어 있습니다. -->
+
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>버튼 연습</title>
+
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        padding: 40px;
+        line-height: 1.6;
+      }
+      button {
+        font-size: 16px;
+        padding: 10px 20px;
+        border: 0;
+        border-radius: 8px;
+        background-color: #2049d6;
+        color: white;
+        cursor: pointer;
+      }
+      #결과 {
+        margin-top: 20px;
+        font-size: 24px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>버튼 연습</h1>
+
+    <button id="인사버튼">눌러 보세요</button>
+    <p id="결과">아직 안 눌렀습니다</p>
+
+    <script>
+      // ── 1단계: 화면에서 요소를 찾아 상자(변수)에 담아 둡니다 ──
+      // id="인사버튼" 을 찾으라는 뜻입니다. # 이 id 표시입니다.
+      var 버튼 = document.querySelector("#인사버튼");
+      var 결과 = document.querySelector("#결과");
+
+      // ── 2단계: 눌린 횟수를 기억할 변수 ──
+      var 횟수 = 0;
+
+      // ── 3단계: "버튼이 눌리면(click) 이 함수를 실행해라" ──
+      버튼.addEventListener("click", function () {
+        횟수 = 횟수 + 1;
+        결과.textContent = "버튼을 " + 횟수 + "번 눌렀습니다";
+      });
+
+      // 직접 해보기 -------------------------------------------------
+      // 1. "번 눌렀습니다" 문구를 다른 말로 바꾸기
+      // 2. 횟수가 5가 되면 다른 문구가 나오게 하기 (아래 주석 참고)
+      //
+      //    if (횟수 >= 5) {
+      //      결과.textContent = "그만 누르세요!";
+      //    }
+      //
+      //    ↑ 이 코드를 addEventListener 안, textContent 줄 다음에 넣어 보세요.
+      //
+      // 3. 브라우저에서 F12 → Console 탭을 열고 아래를 입력해 보기
+      //    횟수
+    </script>
+  </body>
+</html>
