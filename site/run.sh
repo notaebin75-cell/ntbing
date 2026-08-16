@@ -83,8 +83,10 @@ check() {
   info "${BOLD}설정 점검${RESET}"
 
   # 1. 배포 도메인이 아직 예시값인가
-  if grep -q 'example\.com' "$CONFIG"; then
-    warn "site.config.js 의 url 이 아직 example.com 입니다."
+  #    설정 키를 정확히 집어야 합니다. 그냥 'example.com' 을 찾으면 주석과
+  #    자리표시 이메일(hello@example.com)까지 걸려 항상 경고가 뜹니다.
+  if grep -qE 'url:[[:space:]]*"[^"]*example\.com' "$CONFIG"; then
+    warn "배포 도메인(url)이 아직 example.com 입니다."
     problems=$((problems + 1))
   else
     ok "배포 도메인 설정됨"
@@ -98,12 +100,19 @@ check() {
     ok "색인 허용 상태"
   fi
 
-  # 3. 자리표시 문구가 남아 있는가
-  if grep -q '브랜드명' "$CONFIG"; then
-    warn "site.config.js 에 자리표시 문구(브랜드명)가 남아 있습니다."
+  # 3. 자리표시 값이 그대로 남아 있는가 (값만 검사, 주석은 제외)
+  if grep -qE 'siteName:[[:space:]]*"브랜드명"' "$CONFIG"; then
+    warn "상호(siteName)가 아직 자리표시값입니다."
     problems=$((problems + 1))
   else
     ok "상호 입력됨"
+  fi
+
+  if grep -qE 'email:[[:space:]]*"hello@example\.com"' "$CONFIG"; then
+    warn "대표 이메일이 아직 자리표시값입니다."
+    problems=$((problems + 1))
+  else
+    ok "대표 이메일 입력됨"
   fi
 
   # 4. 필수 이미지가 있는가
