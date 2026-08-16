@@ -1,0 +1,405 @@
+/* ==========================================================================
+   layout.css — 컨테이너 / 그리드 / 헤더 / 모바일 드로어 / 푸터
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   컨테이너 & 섹션
+   -------------------------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+.container--narrow {
+  max-width: var(--container-narrow);
+}
+
+.section {
+  padding-block: var(--section-y);
+}
+
+.section--subtle {
+  background-color: var(--bg-subtle);
+}
+
+/* 섹션 상단 제목 블록 */
+.section__head {
+  max-width: 60ch;
+  margin-bottom: var(--space-10);
+}
+
+.section__head--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section__eyebrow {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.section__lead {
+  margin-top: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+}
+
+/* --------------------------------------------------------------------------
+   레이아웃 프리미티브
+   -------------------------------------------------------------------------- */
+
+/* 세로 흐름에 일정한 간격 — --stack-gap 으로 개별 조정 */
+.stack > * + * {
+  margin-top: var(--stack-gap, var(--space-4));
+}
+
+/* 가로 배치 (줄바꿈 허용) */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-3));
+}
+
+/* 자동 반응형 그리드 — 최소 컬럼 폭만 지정하면 됨 */
+.grid {
+  display: grid;
+  gap: var(--grid-gap, var(--space-6));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(var(--grid-min, 260px), 100%), 1fr)
+  );
+}
+
+.grid--2 { --grid-min: 380px; }
+.grid--3 { --grid-min: 280px; }
+.grid--4 { --grid-min: 210px; }
+
+/* 좌우 분할 (본문 + 사이드) — 좁은 화면에선 자동으로 1열 */
+.split {
+  display: grid;
+  gap: var(--space-10);
+  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+}
+
+/* 페이지 전체 골격: 푸터를 항상 하단에 고정 */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.page__main {
+  flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   헤더
+   -------------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background-color: var(--bg);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+/* 반투명 + 블러는 데스크톱에서만.
+   backdrop-filter 는 자신을 position:fixed 자식의 컨테이닝 블록으로 만들기
+   때문에, 모바일 드로어(.nav)가 헤더 영역 안에 갇히게 됩니다. */
+@media (min-width: 861px) {
+  .site-header {
+    background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(12px);
+  }
+}
+
+/* 스크롤 시 header.js 가 부여 — 본문과의 경계를 만들어 줌 */
+.site-header.is-scrolled {
+  border-bottom-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--header-h);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--accent);
+}
+
+/* 데스크톱 내비게이션 */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.nav__link {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.nav__link:hover {
+  background-color: var(--bg-inset);
+  color: var(--text);
+}
+
+/* 현재 보고 있는 섹션 — nav.js 가 스크롤에 맞춰 갱신 */
+.nav__link[aria-current="true"] {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   모바일 드로어
+   -------------------------------------------------------------------------- */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--text);
+}
+
+.nav-toggle:hover {
+  background-color: var(--bg-inset);
+}
+
+.nav-toggle__bar {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+  transition: transform var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.nav-toggle__bar + .nav-toggle__bar {
+  margin-top: 4px;
+}
+
+/* 열림 상태에서 X 자로 변형 */
+.nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle__bar:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-drawer) - 1);
+  background-color: var(--overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-base) var(--ease-out),
+    visibility var(--duration-base);
+}
+
+body.nav-open .nav-backdrop {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 드로어가 열려 있는 동안 배경 스크롤 잠금 */
+body.nav-open {
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .nav-toggle {
+    display: inline-flex;
+    flex-direction: column;
+  }
+
+  /* 쌓임 순서 정리 —
+     드로어(.nav)는 헤더의 자손이므로 헤더가 만든 스택 안에 갇힙니다.
+     1) 헤더 전체를 백드롭 위로 올리고,
+     2) 그 안에서 버튼 묶음을 드로어보다 위로 올려 X 버튼을 살립니다. */
+  .site-header {
+    z-index: calc(var(--z-drawer) + 1);
+  }
+
+  .site-header__actions {
+    position: relative;
+    z-index: calc(var(--z-drawer) + 1);
+  }
+
+  .nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-drawer);
+    width: min(320px, 84vw);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding: calc(var(--header-h) + var(--space-4)) var(--space-5) var(--space-6);
+    background-color: var(--bg-raised);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform var(--duration-base) var(--ease-out),
+      visibility var(--duration-base);
+  }
+
+  body.nav-open .nav {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .nav__link {
+    padding: var(--space-3);
+    font-size: var(--text-base);
+  }
+
+  /* 드로어 안에서는 CTA 버튼을 전체 폭으로 */
+  .nav .btn {
+    width: 100%;
+    margin-top: var(--space-3);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   푸터
+   -------------------------------------------------------------------------- */
+.site-footer {
+  padding-block: var(--space-12) var(--space-8);
+  background-color: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.site-footer__top {
+  display: grid;
+  gap: var(--space-10);
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  padding-bottom: var(--space-10);
+}
+
+/* 생성된 자식들이 부모 그리드에 직접 배치되도록 래퍼를 투명하게 */
+.contents {
+  display: contents;
+}
+
+/* 브랜드 소개 칼럼은 조금 더 넓게 */
+.site-footer__brand {
+  grid-column: span 1;
+  max-width: 34ch;
+}
+
+.site-footer__tagline {
+  margin-top: var(--space-3);
+}
+
+.footer-col__title {
+  margin-bottom: var(--space-4);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.footer-col__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-col__list a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.footer-col__list a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+}
+
+/* 사업자정보 등 법적 고지 — 줄바꿈 시에도 구분자 유지 */
+.legal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

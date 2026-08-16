@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!--
+      아래 seo 블록은 `node tools/build-seo.mjs` 로 site.config.js 값에서
+      자동 생성됩니다. 직접 수정해도 되지만 다음 실행 시 덮어써집니다.
+      크롤러가 JS 실행 없이 읽는 영역이므로 정적으로 유지합니다.
+    -->
+    <!-- seo:start -->
+    <title>브랜드명 — 한 줄 슬로건이 들어갈 자리입니다</title>
+    <meta name="description" content="고객사 소개 문구를 여기에 작성합니다. 검색 결과와 SNS 공유 카드에 그대로 노출되므로 핵심 서비스와 지역, 강점을 담아 주세요." />
+    <meta name="author" content="주식회사 브랜드" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://example.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="브랜드명" />
+    <meta property="og:title" content="브랜드명 — 한 줄 슬로건이 들어갈 자리입니다" />
+    <meta property="og:description" content="고객사 소개 문구를 여기에 작성합니다. 검색 결과와 SNS 공유 카드에 그대로 노출되므로 핵심 서비스와 지역, 강점을 담아 주세요." />
+    <meta property="og:url" content="https://example.com/" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://example.com/assets/img/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="브랜드명 — 한 줄 슬로건이 들어갈 자리입니다" />
+    <meta name="twitter:description" content="고객사 소개 문구를 여기에 작성합니다. 검색 결과와 SNS 공유 카드에 그대로 노출되므로 핵심 서비스와 지역, 강점을 담아 주세요." />
+    <meta name="twitter:image" content="https://example.com/assets/img/og-image.png" />
+    <!-- seo:end -->
+
+    <!--
+      테마 깜빡임 방지: CSS/본문보다 먼저 실행되어야 하므로 인라인으로 둡니다.
+      저장된 선택이 없으면 아무 것도 하지 않고 시스템 설정을 따릅니다.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("site-theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.setAttribute("data-theme", saved);
+          }
+        } catch (error) {}
+      })();
+    </script>
+
+    <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="stylesheet" href="/assets/css/tokens.css" />
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+
+    <!-- 설정 주입은 첫 페인트 전에 끝나야 하므로 defer 를 쓰지 않습니다. -->
+    <script src="/assets/js/site.config.js"></script>
+    <script src="/assets/js/config.js"></script>
+
+    <script src="/assets/js/theme.js" defer></script>
+    <script src="/assets/js/nav.js" defer></script>
+  </head>
+
+  <body class="page">
+    <a class="skip-link" href="#main">본문 바로가기</a>
+
+    <!-- ==================== 헤더 ==================== -->
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="/">
+          <svg
+            class="brand__mark"
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" />
+            <path
+              d="M10 21V11h4.6c2.6 0 4.4 1.5 4.4 3.7 0 1.5-.8 2.6-2.1 3.2L22 21h-3.4l-2.7-2.8h-2.2V21H10zm3.7-5.2h1.6c1 0 1.7-.5 1.7-1.3s-.7-1.3-1.7-1.3h-1.6v2.6z"
+              fill="#fff"
+            />
+          </svg>
+          <span data-site="siteName">브랜드명</span>
+        </a>
+
+        <nav class="nav" id="primary-nav" data-nav aria-label="주 메뉴">
+          <!-- site.config.js 의 nav / cta 값으로 생성됩니다 -->
+        </nav>
+
+        <div class="site-header__actions">
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="다크 모드로 전환"
+          >
+            <svg
+              class="theme-toggle__icon theme-toggle__icon--moon"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg
+              class="theme-toggle__icon theme-toggle__icon--sun"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <g
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                />
+              </g>
+            </svg>
+          </button>
+
+          <button
+            class="nav-toggle"
+            type="button"
+            data-nav-toggle
+            aria-expanded="false"
+            aria-controls="primary-nav"
+            aria-label="메뉴 열기"
+          >
+            <span class="nav-toggle__bar"></span>
+            <span class="nav-toggle__bar"></span>
+            <span class="nav-toggle__bar"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
+
+    <!-- ==================== 본문 ====================
+         이번 단계 범위는 토큰·공통 레이아웃·SEO 설정까지입니다.
+         아래 섹션들은 내비게이션/스크롤 동작 확인용 자리표시자이며,
+         다음 단계에서 히어로·서비스·포트폴리오·문의 폼으로 교체합니다.
+    -->
+    <main class="page__main" id="main">
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section__head section__head--center">
+            <span class="section__eyebrow">Services</span>
+            <h1><span data-site="siteName">브랜드명</span></h1>
+            <p class="section__lead" data-site="tagline">
+              한 줄 슬로건이 들어갈 자리입니다
+            </p>
+          </div>
+
+          <div class="grid grid--3">
+            <article class="card">
+              <h2 class="card__title">디자인 토큰</h2>
+              <p class="card__body">
+                색상·타이포·간격·그림자를 CSS 변수로 정의했습니다. 고객사 CI가
+                확정되면 tokens.css 값만 교체하면 전체 화면에 반영됩니다.
+              </p>
+            </article>
+            <article class="card">
+              <h2 class="card__title">공통 레이아웃</h2>
+              <p class="card__body">
+                컨테이너·반응형 그리드·고정 헤더·모바일 드로어·푸터가 준비되어
+                있습니다. 섹션만 얹으면 페이지가 완성됩니다.
+              </p>
+            </article>
+            <article class="card">
+              <h2 class="card__title">SEO 기본 설정</h2>
+              <p class="card__body">
+                메타·OG·구조화 데이터·robots.txt·sitemap.xml 을 site.config.js
+                한 곳에서 생성합니다.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--subtle" id="about">
+        <div class="container">
+          <div class="split">
+            <div class="section__head">
+              <span class="section__eyebrow">About</span>
+              <h2>소개 섹션 자리</h2>
+              <p class="section__lead">
+                좌우 분할 레이아웃(.split)은 화면이 좁아지면 자동으로 한 열로
+                내려갑니다. 이미지와 본문 조합에 사용하세요.
+              </p>
+            </div>
+            <div class="card">
+              <p class="card__body">
+                이미지·영상·통계 등 시각 요소가 들어갈 영역입니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="works">
+        <div class="container">
+          <div class="section__head">
+            <span class="section__eyebrow">Works</span>
+            <h2>포트폴리오 섹션 자리</h2>
+          </div>
+          <div class="grid grid--2">
+            <article class="card">
+              <h3 class="card__title">사례 01</h3>
+              <p class="card__body">고객사 사례가 들어갈 자리입니다.</p>
+            </article>
+            <article class="card">
+              <h3 class="card__title">사례 02</h3>
+              <p class="card__body">고객사 사례가 들어갈 자리입니다.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--subtle" id="contact">
+        <div class="container container--narrow">
+          <div class="section__head section__head--center">
+            <span class="section__eyebrow">Contact</span>
+            <h2>문의 섹션 자리</h2>
+            <p class="section__lead">
+              문의 폼은 다음 단계에서 추가합니다. 현재는 설정값에서 불러온
+              연락처만 노출합니다.
+            </p>
+          </div>
+
+          <div class="card">
+            <ul class="footer-col__list">
+              <li>
+                이메일 ·
+                <a data-site-href="contact.email"></a>
+              </li>
+              <li>
+                전화 ·
+                <a data-site-href="contact.phone"></a>
+              </li>
+              <li>주소 · <span data-site="contact.address"></span></li>
+              <li>운영시간 · <span data-site="contact.hours"></span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 푸터 ==================== -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__top">
+          <div class="site-footer__brand">
+            <a class="brand" href="/">
+              <span data-site="siteName">브랜드명</span>
+            </a>
+            <p class="site-footer__tagline" data-site="description"></p>
+          </div>
+
+          <!-- site.config.js 의 footerColumns 로 생성됩니다 -->
+          <div class="contents" data-footer-columns></div>
+        </div>
+
+        <div class="site-footer__bottom">
+          <ul class="legal-list">
+            <li><span data-site="legalName"></span></li>
+            <li>대표 <span data-site="business.ceo"></span></li>
+            <li>
+              사업자등록번호 <span data-site="business.registrationNumber"></span>
+            </li>
+            <li><span data-site="contact.address"></span></li>
+          </ul>
+          <p>
+            © <span data-year></span>
+            <span data-site="legalName"></span>. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
