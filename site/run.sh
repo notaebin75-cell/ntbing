@@ -7,6 +7,7 @@
 #   ./run.sh serve 8080 포트 지정해서 실행
 #   ./run.sh seo        메타 태그 · robots.txt · sitemap.xml 재생성
 #   ./run.sh check      배포 전 설정값 점검
+#   ./run.sh preview    공유용 단일 HTML 파일 생성 (preview.html)
 #   ./run.sh help       도움말
 #
 # 이 스크립트 자체도 학습 자료입니다. docs/LEARN.md 1장과 함께 읽어 보세요.
@@ -141,9 +142,23 @@ check() {
   fi
 }
 
+# ---------------------------------------------------------------------------
+# preview — CSS·JS 를 본문에 끼워 넣은 단일 HTML 파일 생성
+#
+# 파일 하나만 전달해야 하거나 외부 요청이 막힌 곳에 올릴 때 씁니다.
+# 실제 배포는 원본 구조 그대로 올리세요 (캐시·유지보수 때문).
+# ---------------------------------------------------------------------------
+preview() {
+  if ! command -v node >/dev/null 2>&1; then
+    fail "node 가 필요합니다 (https://nodejs.org)."
+    exit 1
+  fi
+  node tools/build-preview.mjs "$@"
+}
+
 usage() {
   # 파일 상단 주석 블록을 그대로 도움말로 재사용합니다.
-  sed -n '3,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '3,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 # ---------------------------------------------------------------------------
@@ -153,6 +168,7 @@ case "${1:-serve}" in
   serve) serve "${2:-}" ;;
   seo)   seo ;;
   check) check ;;
+  preview) shift; preview "$@" ;;
   help|-h|--help) usage ;;
   *)
     fail "알 수 없는 명령: $1"

@@ -26,7 +26,14 @@ cd site
 ./run.sh serve 8080 # 포트 지정
 ./run.sh seo        # 메타 태그 · robots.txt · sitemap.xml 재생성
 ./run.sh check      # 배포 전 설정 점검
+./run.sh preview    # 공유용 단일 HTML 파일 (preview.html)
 ```
+
+`preview` 는 CSS·JS 를 본문에 끼워 넣어 **파일 하나로** 만듭니다. 고객사에
+시안을 보낼 때처럼 파일 하나만 전달해야 하거나, 외부 요청이 막힌 곳에 올릴
+때 씁니다. 이름을 바꾸려면 `./run.sh preview out.html --title "하늘카페 시안"`.
+실제 배포는 원본 구조 그대로 올리세요 — 파일이 나뉘어 있어야 브라우저 캐시가
+듣습니다.
 
 > 코드가 왜 이렇게 쓰였는지 처음부터 따라가려면 **[docs/LEARN.md](docs/LEARN.md)**
 > 를 보세요. 로딩 순서·캐스케이드·디자인 토큰 원리와 실습 과제 8개,
