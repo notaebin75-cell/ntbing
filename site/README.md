@@ -17,9 +17,15 @@
 
 ```bash
 cd site
-python3 -m http.server 4173
-# http://localhost:4173
+./run.sh            # http://localhost:4173
+./run.sh serve 8080 # 포트 지정
+./run.sh seo        # 메타 태그 · robots.txt · sitemap.xml 재생성
+./run.sh check      # 배포 전 설정 점검
 ```
+
+> 코드가 왜 이렇게 쓰였는지 처음부터 따라가려면 **[docs/LEARN.md](docs/LEARN.md)**
+> 를 보세요. 로딩 순서·캐스케이드·디자인 토큰 원리와 실습 과제 8개,
+> 그리고 이 프로젝트에서 실제로 잡은 버그 3건의 원인 분석이 들어 있습니다.
 
 ## 2. 새 고객사 세팅 순서
 
@@ -39,6 +45,7 @@ python3 -m http.server 4173
 
 ```
 site/
+├─ run.sh                     실행 · SEO 재생성 · 점검 진입점
 ├─ index.html                 메인 페이지 (헤더 + 자리표시 섹션 + 푸터)
 ├─ site.webmanifest           PWA / 홈화면 추가용 메타
 ├─ robots.txt                 ← 자동 생성
@@ -55,6 +62,8 @@ site/
 │  │  ├─ theme.js             라이트/다크 토글
 │  │  └─ nav.js               모바일 드로어·헤더 스크롤·현재 섹션 표시
 │  └─ img/                    파비콘·OG 이미지·앱 아이콘
+├─ docs/
+│  └─ LEARN.md                학습 가이드 (원리 설명 + 실습 과제)
 └─ tools/
    └─ build-seo.mjs           메타 블록 / robots.txt / sitemap.xml 생성
 ```
