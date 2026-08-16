@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Hope Worship — Preset Preview</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" rel="stylesheet">
+
+<link rel="stylesheet" href="tokens.css">
+
+<style>
+  /* 프리셋 적용 예시. 토큰만 참조하고 새 색을 도입하지 않습니다. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0;
+    font-family: var(--lhw-font-kr);
+    font-size: var(--lhw-fs-body);
+    line-height: var(--lhw-lh-body);
+    background: var(--lhw-ink-900);
+  }
+  img { display: block; max-width: 100%; }
+
+  .lhw-label {
+    font-family: var(--lhw-font-label);
+    font-size: var(--lhw-fs-label);
+    font-weight: var(--lhw-w-label);
+    letter-spacing: var(--lhw-tr-label);
+    line-height: var(--lhw-lh-label);
+    text-transform: uppercase;
+  }
+  .lhw-rule { border: 0; border-top: var(--lhw-rule-w) solid var(--lhw-rule); margin: 0; }
+
+  /* ---------- 헤더 ---------- */
+  .lhw-header {
+    position: fixed; inset: 0 0 auto 0; z-index: var(--lhw-z-header);
+    height: var(--lhw-header-h);
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+    padding: 0 var(--lhw-gutter);
+    border-bottom: var(--lhw-rule-w) solid var(--lhw-rule-on-ink);
+    color: var(--lhw-on-ink);
+  }
+  .lhw-circle {
+    width: var(--lhw-circle-btn); height: var(--lhw-circle-btn);
+    border: 1px solid currentColor; border-radius: var(--lhw-radius-full);
+    background: transparent; color: inherit; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+    transition: background var(--lhw-dur-fast) var(--lhw-ease),
+                color var(--lhw-dur-fast) var(--lhw-ease);
+  }
+  .lhw-circle:hover { background: currentColor; }
+  .lhw-circle:hover svg { stroke: var(--lhw-ink-900); }
+  .lhw-circle svg { width: 42%; height: 42%; stroke: currentColor; stroke-width: 1.25; fill: none; }
+  .lhw-circle[aria-expanded="true"] { background: #fff; color: var(--lhw-ink-900); }
+
+  /* 워드마크 — 자간을 줄이면 로고가 무너집니다 */
+  .lhw-wordmark {
+    justify-self: center; text-align: center;
+    font-family: var(--lhw-font-label);
+    font-size: var(--lhw-fs-label);
+    letter-spacing: var(--lhw-tr-wordmark);
+    line-height: 1.35; text-transform: uppercase;
+  }
+  .lhw-wordmark span { display: block; }
+  .lhw-wordmark__mid { display: flex !important; align-items: center; justify-content: center; }
+  .lhw-wordmark__bar { width: 0.9em; height: 1px; background: currentColor; }
+
+  /* ---------- 히어로 ---------- */
+  .lhw-hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+  .lhw-hero__media { position: absolute; inset: 0; filter: var(--lhw-photo-filter); }
+  /* 실제 구현에서는 <img>로 교체. 여기서는 사진 없이 톤만 재현 */
+  .lhw-hero__media {
+    background:
+      radial-gradient(120% 90% at 70% 20%, #4a4a47 0%, #14140f 60%, #050505 100%);
+  }
+  .lhw-hero__veil { position: absolute; inset: 0; background: var(--lhw-veil); }
+  .lhw-hero__inner {
+    position: relative; padding: var(--lhw-header-h) var(--lhw-gutter) var(--lhw-sp-5);
+    color: var(--lhw-on-ink); width: 100%;
+  }
+  .lhw-hero__eyebrow { color: var(--lhw-on-ink); opacity: 0.85; margin: 0 0 var(--lhw-sp-3); }
+  .lhw-hero__title {
+    font-family: var(--lhw-font-display); font-weight: var(--lhw-w-display);
+    font-size: var(--lhw-fs-hero); line-height: var(--lhw-lh-hero);
+    letter-spacing: var(--lhw-tr-hero);
+    margin: 0 0 var(--lhw-sp-6); text-transform: uppercase;
+  }
+  .lhw-hero__line { display: block; }
+  /* ★ 시그니처 : 아웃라인 + 겹침 */
+  .lhw-hero__line--stroke {
+    color: transparent;
+    -webkit-text-stroke: var(--lhw-stroke-w) var(--lhw-stroke-color);
+    margin-top: -0.22em; margin-left: 0.35em;
+  }
+  @supports not (-webkit-text-stroke: 1px white) {
+    .lhw-hero__line--stroke { color: rgba(250,250,247,0.35); }
+  }
+
+  .lhw-hero__foot { display: flex; flex-wrap: wrap; gap: var(--lhw-sp-5); justify-content: space-between; align-items: flex-end; }
+  .lhw-hero__tagline-en { margin: 0 0 var(--lhw-sp-2); }
+  .lhw-hero__tagline-ko { margin: 0; font-size: var(--lhw-fs-lead); line-height: 1.6; }
+  .lhw-next { min-width: min(38ch, 100%); flex: 0 1 480px; }
+  .lhw-next__label { display: block; margin: var(--lhw-sp-2) 0 var(--lhw-sp-2); color: var(--lhw-on-ink-muted); }
+  .lhw-next__row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--lhw-sp-3); }
+  .lhw-next__title { margin: 0; font-size: var(--lhw-fs-title); font-weight: 400; letter-spacing: 0.04em; }
+  .lhw-next__title em { font-family: var(--lhw-font-display); font-style: normal; }
+
+  /* ---------- 티커 ---------- */
+  .lhw-marquee {
+    border-top: var(--lhw-rule-w) solid var(--lhw-rule-on-bone);
+    border-bottom: var(--lhw-rule-w) solid var(--lhw-rule-on-bone);
+    overflow: hidden; padding: var(--lhw-sp-2) 0;
+  }
+  .lhw-marquee__track {
+    display: flex; width: max-content;
+    animation: lhw-marquee var(--lhw-marquee-dur) linear infinite;
+  }
+  .lhw-marquee__group {
+    display: flex; gap: 2.5rem; padding-right: 2.5rem;
+    font-family: var(--lhw-font-display); font-style: italic;
+    font-size: 0.875rem; letter-spacing: var(--lhw-tr-ticker);
+    text-transform: uppercase; white-space: nowrap;
+  }
+  @keyframes lhw-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ---------- 밝은 섹션 ---------- */
+  .lhw-section { padding: var(--lhw-section-y) var(--lhw-gutter); }
+  .lhw-wrap { max-width: var(--lhw-maxw); margin: 0 auto; }
+  .lhw-cols {
+    display: grid; gap: var(--lhw-grid-gap);
+    grid-template-columns: 7fr 5fr; align-items: start;
+  }
+  /* 두 열의 상단을 맞추지 않습니다 */
+  .lhw-cols__meta { padding-top: clamp(0.5rem, 3vw, 3.5rem); }
+
+  .lhw-seclabel {
+    display: inline-block;
+    border-top: 1px solid var(--lhw-rule-strong-bone);
+    padding-top: 0.5rem; margin: 0 0 var(--lhw-sp-4);
+  }
+  .lhw-h2 {
+    font-family: var(--lhw-font-kr); font-weight: var(--lhw-w-kr-display);
+    font-size: var(--lhw-fs-kr-display); line-height: var(--lhw-lh-kr-display);
+    letter-spacing: var(--lhw-tr-kr); margin: 0;
+  }
+  .lhw-ref {
+    font-family: var(--lhw-font-display); font-style: italic;
+    font-variant-numeric: oldstyle-nums; letter-spacing: 0.06em;
+    font-size: 1.375rem; color: var(--lhw-fg-muted);
+    margin: 0; padding-top: var(--lhw-sp-2);
+  }
+  .lhw-meta-body { color: var(--lhw-fg-muted); margin: var(--lhw-sp-3) 0 var(--lhw-sp-4); }
+
+  .lhw-acc { border-top: 1px solid var(--lhw-rule); border-bottom: 1px solid var(--lhw-rule); }
+  .lhw-acc summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center;
+    justify-content: space-between; padding: var(--lhw-sp-2) 0;
+    font-weight: 600; font-size: 0.9375rem;
+  }
+  .lhw-acc summary::-webkit-details-marker { display: none; }
+  .lhw-acc summary::after {
+    content: "+"; font-family: var(--lhw-font-label); font-size: 1.25rem;
+    transition: transform var(--lhw-dur-fast) var(--lhw-ease);
+  }
+  .lhw-acc[open] summary::after { transform: rotate(45deg); }
+  .lhw-acc p { margin: 0 0 var(--lhw-sp-3); color: var(--lhw-fg-muted); }
+
+  /* 지그재그 — 다음 섹션은 좌우 반전 + 우측 정렬 */
+  .lhw-cols--flip { grid-template-columns: 5fr 7fr; }
+  .lhw-cols--flip .lhw-h2 { text-align: right; }
+
+  /* ---------- 메뉴 오버레이 ---------- */
+  .lhw-menu {
+    position: fixed; inset: 0; z-index: var(--lhw-z-overlay);
+    background: rgba(5,5,5,0.94); backdrop-filter: blur(2px);
+    padding: var(--lhw-header-h) var(--lhw-gutter) var(--lhw-sp-5);
+    display: flex; flex-direction: column; justify-content: center;
+    color: var(--lhw-on-ink);
+  }
+  .lhw-menu[hidden] { display: none; }
+  .lhw-menu__item {
+    display: grid; grid-template-columns: 4rem 1fr; align-items: baseline;
+    border-bottom: 1px solid var(--lhw-rule-on-ink);
+    text-decoration: none; color: inherit;
+    opacity: 0; transform: translateY(18px);
+    animation: lhw-rise var(--lhw-dur-mid) var(--lhw-ease) forwards;
+    animation-delay: calc(var(--i) * var(--lhw-stagger));
+  }
+  .lhw-menu__num {
+    font-family: var(--lhw-font-display); font-variant-numeric: oldstyle-nums;
+    font-size: var(--lhw-fs-index); letter-spacing: 0.1em; color: var(--lhw-on-ink-muted);
+  }
+  .lhw-menu__label {
+    font-family: var(--lhw-font-display); font-weight: var(--lhw-w-display);
+    font-size: var(--lhw-fs-menu); line-height: var(--lhw-lh-menu);
+    letter-spacing: var(--lhw-tr-menu);
+    transition: transform var(--lhw-dur-fast) var(--lhw-ease);
+  }
+  .lhw-menu__item:hover .lhw-menu__label { transform: translateX(0.15em); }
+  @keyframes lhw-rise { to { opacity: 1; transform: none; } }
+
+  /* ---------- 반응형 ---------- */
+  @media (max-width: 1279px) {
+    .lhw-cols, .lhw-cols--flip { grid-template-columns: 8fr 4fr; }
+  }
+  @media (max-width: 767px) {
+    .lhw-cols, .lhw-cols--flip { grid-template-columns: 1fr; }
+    .lhw-cols--flip .lhw-h2 { text-align: left; }
+    .lhw-hero__line--stroke { margin-left: 0; }
+    .lhw-marquee__group { letter-spacing: 0.12em; }
+    .lhw-menu__item { grid-template-columns: 2.5rem 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="lhw-header">
+  <button class="lhw-circle" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+  </button>
+
+  <div class="lhw-wordmark" aria-label="Living Hope Worship">
+    <span>Living</span>
+    <span class="lhw-wordmark__mid"><span>H</span><i class="lhw-wordmark__bar"></i><span>ope</span></span>
+    <span>Worship</span>
+  </div>
+
+  <button class="lhw-circle" aria-label="바로가기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+  </button>
+</header>
+
+<nav class="lhw-menu" id="menu" role="dialog" aria-modal="true" aria-label="주 메뉴" hidden>
+  <a class="lhw-menu__item" style="--i:0" href="#"><span class="lhw-menu__num">01</span><span class="lhw-menu__label">Vision</span></a>
+  <a class="lhw-menu__item" style="--i:1" href="#"><span class="lhw-menu__num">02</span><span class="lhw-menu__label">Worship</span></a>
+  <a class="lhw-menu__item" style="--i:2" href="#"><span class="lhw-menu__num">03</span><span class="lhw-menu__label">Archive</span></a>
+  <a class="lhw-menu__item" style="--i:3" href="#"><span class="lhw-menu__num">04</span><span class="lhw-menu__label">Support</span></a>
+  <a class="lhw-menu__item" style="--i:4" href="#"><span class="lhw-menu__num">05</span><span class="lhw-menu__label">Join</span></a>
+</nav>
+
+<main>
+  <section class="lhw-hero lhw-ink">
+    <div class="lhw-hero__media" aria-hidden="true"></div>
+    <div class="lhw-hero__veil" aria-hidden="true"></div>
+
+    <div class="lhw-hero__inner">
+      <p class="lhw-label lhw-hero__eyebrow">Youth Worship Collective · Seoul</p>
+
+      <h1 class="lhw-hero__title">
+        <span class="lhw-hero__line">Living Hope</span>
+        <span class="lhw-hero__line lhw-hero__line--stroke">Worship</span>
+      </h1>
+
+      <div class="lhw-hero__foot">
+        <div>
+          <p class="lhw-label lhw-hero__tagline-en">As ecclesia, we worship together.</p>
+          <p class="lhw-hero__tagline-ko">다음 세대가 산 소망으로<br>함께 예배하는 공동체</p>
+        </div>
+
+        <div class="lhw-next">
+          <hr class="lhw-rule">
+          <span class="lhw-label lhw-next__label">Next Gathering</span>
+          <div class="lhw-next__row">
+            <p class="lhw-next__title">同行 : <em>Known</em></p>
+            <span aria-hidden="true">↘</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="lhw-marquee lhw-bone">
+    <div class="lhw-marquee__track">
+      <div class="lhw-marquee__group">
+        <span>Living Hope</span><span>·</span>
+        <span>As ecclesia, we worship together</span><span>·</span>
+        <span>산 소망으로 함께 예배합니다</span><span>·</span>
+        <span>Living Hope</span><span>·</span>
+        <span>As ecclesia, we worship together</span><span>·</span>
+        <span>산 소망으로 함께 예배합니다</span><span>·</span>
+      </div>
+      <div class="lhw-marquee__group" aria-hidden="true">
+        <span>Living Hope</span><span>·</span>
+        <span>As ecclesia, we worship together</span><span>·</span>
+        <span>산 소망으로 함께 예배합니다</span><span>·</span>
+        <span>Living Hope</span><span>·</span>
+        <span>As ecclesia, we worship together</span><span>·</span>
+        <span>산 소망으로 함께 예배합니다</span><span>·</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="lhw-section lhw-bone">
+    <div class="lhw-wrap">
+      <div class="lhw-cols">
+        <div>
+          <p class="lhw-label lhw-seclabel">Living Hope Worship Story</p>
+          <h2 class="lhw-h2">다음 세대가 다시<br>예배하기를 꿈꿉니다.</h2>
+        </div>
+
+        <div class="lhw-cols__meta">
+          <hr class="lhw-rule">
+          <p class="lhw-ref">1 Peter 1:3</p>
+          <p class="lhw-meta-body">찬양과 말씀, 기도 안에서 한 사람의 믿음이 다시 살아나고 그 소망이 교회와 다음 세대로 이어지는 예배를 세웁니다.</p>
+          <details class="lhw-acc">
+            <summary>팀 소개 더 보기</summary>
+            <p>예배팀, 찬양팀, 미디어팀이 함께 한 번의 예배를 준비합니다.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lhw-section lhw-bone">
+    <div class="lhw-wrap">
+      <div class="lhw-cols lhw-cols--flip">
+        <p class="lhw-label lhw-seclabel">Next Worship</p>
+        <h2 class="lhw-h2">다음 예배를<br>함께 기다려요.</h2>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // 메뉴 오버레이 — 포커스 트랩 + ESC + 배경 스크롤 잠금
+  const btn = document.getElementById('menuBtn');
+  const menu = document.getElementById('menu');
+  let lastFocus = null;
+
+  function openMenu() {
+    lastFocus = document.activeElement;
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-label', '메뉴 닫기');
+    document.body.style.overflow = 'hidden';
+    menu.querySelector('a').focus();
+  }
+
+  function closeMenu() {
+    menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', '메뉴 열기');
+    document.body.style.overflow = '';
+    (lastFocus || btn).focus();
+  }
+
+  btn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+
+  document.addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') { closeMenu(); return; }
+    if (e.key !== 'Tab') return;
+
+    const items = [btn, ...menu.querySelectorAll('a')];
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+</script>
+</body>
+</html>

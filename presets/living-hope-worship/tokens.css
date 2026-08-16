@@ -1,0 +1,155 @@
+/* ==========================================================================
+   Living Hope Worship — Design Token Preset
+   출처: living-hope-worship.notaebin75.chatgpt.site 화면 분석 (2026-08-16)
+   주의: 값은 스크린샷에서 육안 추정한 것입니다. 원본 CSS에서 추출한 값이
+        아니므로, 정확한 일치가 필요하면 실제 소스와 대조해 보정하세요.
+   ========================================================================== */
+
+:root {
+  /* ---------- 1. 색 : 무채색 전용, 액센트 없음 -------------------------- */
+
+  /* 잉크(어두운 모드) — 히어로, 메뉴 오버레이, 푸터 */
+  --lhw-ink-900: #050505;   /* 최심부. 메뉴 오버레이 바탕 */
+  --lhw-ink-800: #0e0e0d;   /* 헤더 바, 어두운 섹션 바탕 */
+  --lhw-ink-700: #1a1a18;   /* 어두운 면 위 카드/블록 */
+
+  /* 본(밝은 모드) — 스토리, 예배 안내 등 본문 섹션 */
+  --lhw-bone-050: #f5f4ef;  /* 최상단 하이라이트 면 */
+  --lhw-bone-100: #efeee8;  /* 기본 밝은 섹션 바탕 */
+  --lhw-bone-200: #e4e2da;  /* 구분 블록, 이미지 플레이스홀더 */
+
+  /* 글자색 */
+  --lhw-on-ink: #fafaf7;          /* 어두운 면 위 본문/제목 */
+  --lhw-on-ink-muted: #a8a6a0;    /* 어두운 면 위 보조 텍스트 */
+  --lhw-on-bone: #111110;         /* 밝은 면 위 제목/본문 */
+  --lhw-on-bone-muted: #6e6c64;   /* 밝은 면 위 보조 텍스트, 성구 해설 */
+
+  /* 헤어라인 — 이 사이트의 유일한 구획 수단 */
+  --lhw-rule-on-ink: rgba(250, 250, 247, 0.16);
+  --lhw-rule-on-bone: rgba(17, 17, 16, 0.14);
+  --lhw-rule-strong-bone: rgba(17, 17, 16, 0.85); /* 라벨 위 강조선 */
+  --lhw-rule-w: 1px;
+
+  /* 사진 위 베일 — 흑백 사진의 가독성 확보용 3-스톱 그라디언트 */
+  --lhw-veil: linear-gradient(
+    to bottom,
+    rgba(5, 5, 5, 0.72) 0%,
+    rgba(5, 5, 5, 0.34) 42%,
+    rgba(5, 5, 5, 0.88) 100%
+  );
+  --lhw-photo-filter: grayscale(1) contrast(1.08) brightness(0.92);
+
+  /* ---------- 2. 서체 ---------------------------------------------------- */
+
+  /* 라틴 디스플레이 : 고대비 세리프. 히어로, 메뉴, 성구 인용에만 사용 */
+  --lhw-font-display: "Cormorant Garamond", "Playfair Display", "Times New Roman", serif;
+
+  /* 한글 디스플레이 + 본문 : 굵은 지오메트릭 산세리프 */
+  --lhw-font-kr: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo",
+    "Noto Sans KR", system-ui, sans-serif;
+
+  /* 라벨/UI : 넓은 자간의 소형 대문자 */
+  --lhw-font-label: "Inter", Pretendard, system-ui, sans-serif;
+
+  /* 자족(weight) — 중간 굵기를 쓰지 않는 것이 핵심. 극단만 사용 */
+  --lhw-w-display: 400;   /* 세리프 디스플레이는 절대 굵게 쓰지 않음 */
+  --lhw-w-kr-display: 700;
+  --lhw-w-body: 400;
+  --lhw-w-label: 500;
+
+  /* ---------- 3. 타입 스케일 (유동) -------------------------------------- */
+
+  --lhw-fs-hero: clamp(3.25rem, 13vw, 15rem);      /* LIVING HOPE / WORSHIP */
+  --lhw-fs-menu: clamp(2.75rem, 8.5vw, 7.5rem);    /* VISION, WORSHIP ... */
+  --lhw-fs-kr-display: clamp(2rem, 5.4vw, 4.75rem);/* 다음 세대가 다시... */
+  --lhw-fs-title: clamp(1.5rem, 2.6vw, 2.25rem);   /* 同行 : KNOWN */
+  --lhw-fs-lead: clamp(1rem, 1.35vw, 1.1875rem);
+  --lhw-fs-body: 1rem;
+  --lhw-fs-label: 0.6875rem;                        /* 11px 라벨 */
+  --lhw-fs-index: 0.6875rem;                        /* 01–05 번호 */
+
+  /* 행간 — 디스플레이는 1 미만으로 눌러 붙임 */
+  --lhw-lh-hero: 0.84;
+  --lhw-lh-menu: 1.02;
+  --lhw-lh-kr-display: 1.2;
+  --lhw-lh-body: 1.75;
+  --lhw-lh-label: 1;
+
+  /* 자간 — 라벨의 넓은 트래킹이 이 디자인의 지문 */
+  --lhw-tr-hero: -0.015em;
+  --lhw-tr-menu: 0.005em;
+  --lhw-tr-kr: -0.02em;
+  --lhw-tr-label: 0.28em;
+  --lhw-tr-ticker: 0.18em;
+  --lhw-tr-wordmark: 0.34em;
+
+  /* 아웃라인 텍스트 (시그니처) */
+  --lhw-stroke-w: 1px;
+  --lhw-stroke-color: rgba(250, 250, 247, 0.9);
+
+  /* ---------- 4. 여백 / 레이아웃 ----------------------------------------- */
+
+  --lhw-sp-1: 0.5rem;
+  --lhw-sp-2: 1rem;
+  --lhw-sp-3: 1.5rem;
+  --lhw-sp-4: 2.5rem;
+  --lhw-sp-5: 4rem;
+  --lhw-sp-6: 6rem;
+
+  --lhw-gutter: clamp(1.25rem, 4vw, 5rem);          /* 좌우 여백 */
+  --lhw-section-y: clamp(5rem, 11vw, 13rem);        /* 섹션 상하 여백 */
+  --lhw-maxw: 1680px;
+  --lhw-grid-cols: 12;
+  --lhw-grid-gap: clamp(1rem, 2vw, 2.5rem);
+
+  --lhw-header-h: clamp(72px, 8vw, 108px);
+  --lhw-circle-btn: clamp(48px, 5vw, 76px);
+
+  /* ---------- 5. 곡률 : 원형 버튼 외에는 전부 직각 ----------------------- */
+  --lhw-radius: 0;
+  --lhw-radius-full: 999px;
+
+  /* ---------- 6. 모션 ----------------------------------------------------- */
+  --lhw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lhw-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --lhw-dur-fast: 240ms;
+  --lhw-dur-mid: 620ms;
+  --lhw-dur-slow: 1100ms;
+  --lhw-stagger: 70ms;        /* 메뉴 항목 순차 등장 간격 */
+  --lhw-marquee-dur: 38s;     /* 티커 1바퀴 */
+
+  --lhw-z-header: 100;
+  --lhw-z-overlay: 90;
+}
+
+/* --------------------------------------------------------------------------
+   면(surface) 유틸 — 색 반전이 이 사이트의 구조라서 면 단위로 묶어 둡니다.
+   섹션마다 .lhw-ink / .lhw-bone 중 하나를 붙이면 하위 요소가 알아서 맞춰짐.
+   -------------------------------------------------------------------------- */
+
+.lhw-ink {
+  background: var(--lhw-ink-900);
+  color: var(--lhw-on-ink);
+  --lhw-fg: var(--lhw-on-ink);
+  --lhw-fg-muted: var(--lhw-on-ink-muted);
+  --lhw-rule: var(--lhw-rule-on-ink);
+}
+
+.lhw-bone {
+  background: var(--lhw-bone-100);
+  color: var(--lhw-on-bone);
+  --lhw-fg: var(--lhw-on-bone);
+  --lhw-fg-muted: var(--lhw-on-bone-muted);
+  --lhw-rule: var(--lhw-rule-on-bone);
+}
+
+/* 모션 민감 사용자 — 티커/스태거 전부 정지 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lhw-dur-fast: 1ms;
+    --lhw-dur-mid: 1ms;
+    --lhw-dur-slow: 1ms;
+    --lhw-stagger: 0ms;
+  }
+  .lhw-marquee__track { animation: none !important; }
+}
