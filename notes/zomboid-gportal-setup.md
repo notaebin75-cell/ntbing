@@ -60,10 +60,21 @@ WorkshopItems=2694448564;2725216703;3112199765;<지도모드ID들>;<무기모드
 Mods=ModManager;ModManagerServer;ModManagerLoadFromCollection;<지도ModID들>;<무기ModID들>;<차량ModID들>;<편의성ModID들>;<번역ModID들>
 ```
 
+## 준비된 산출물 (이번 세션에서 작성)
+- `scripts/fetch_workshop_collections.py` — Steam이 열려 있는 환경(본인 PC 등)에서 실행하면
+  5개 컬렉션의 Workshop ID/제목/Mod ID를 자동 수집하고, 알려진 충돌 규칙에 따라 카테고리 내
+  순서를 재배치해서 `output/servertest_fragment.ini` (WorkshopItems=/Mods= 완성본)까지 생성함.
+  Mod ID를 못 찾은 항목은 `output/manual_check.md`에 목록화됨 — 워크샵 페이지에서 직접 확인 필요.
+- `config/servertest.ini.template` — WorkshopItems/Mods 자리 표시자 + 흔히 쓰는 일반 서버 설정
+  초안(PVP, 세이프하우스, 인원수 등). 실제 값은 의뢰인 요구사항과 대조해서 확정 필요.
+- `notes/gportal-deploy-guide.md` — G-Portal 패널의 모드 전용 UI / 파일 관리자 / FTP 세 가지
+  경로로 servertest.ini를 반영하는 절차와 반영 후 점검 항목.
+
 ## 남은 작업 (블로킹 해제 후 진행)
-1. 무기/차량/편의성/번역 컬렉션 링크 생존 여부 재확인 (웹 접근 필요)
-2. 각 컬렉션 개별 모드의 Workshop ID / Mod ID 전부 수집
-3. servertest.ini 형식에 맞춰 WorkshopItems / Mods 값 완성
-4. (가능하다면) G-Portal FTP/SFTP 또는 콘솔 API로 실제 servertest.ini에 반영 — 이 부분은 접속 정보
-   (호스트/포트/계정정보)를 별도로 전달받아야 진행 가능. 현재 세션에는 G-Portal 접속 정보 없음.
-5. 충돌 목록 기준으로 최종 로드 순서 검증
+1. `scripts/fetch_workshop_collections.py`를 Steam 접근 가능한 환경에서 실행 (또는 컬렉션
+   페이지를 직접 열어 무기/차량/편의성/번역 링크 생존 여부와 모드 목록을 수동 확인)
+2. `output/manual_check.md`에 남은 Mod ID 수동 채워 넣기
+3. `output/servertest_fragment.ini`의 UNKNOWN_MODID_* 항목 제거 확인 후
+   `config/servertest.ini.template`의 WorkshopItems=/Mods= 줄 교체
+4. G-Portal 접속 정보(계정 또는 FTP) 전달받으면 `notes/gportal-deploy-guide.md` 절차로 반영
+5. 충돌 목록 기준으로 최종 로드 순서 서버 재시작 후 실사용 검증

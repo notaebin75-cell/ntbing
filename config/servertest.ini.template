@@ -1,0 +1,55 @@
+# servertest.ini 템플릿 — 좀보이드 G-Portal 서버
+#
+# 이 파일은 뼈대입니다. WorkshopItems / Mods 값은 scripts/fetch_workshop_collections.py 를
+# 실행해서 나온 output/servertest_fragment.ini 의 두 줄로 교체하세요.
+# (또는 컬렉션 페이지에서 수동으로 수집한 ID로 직접 채우세요.)
+#
+# 로드 순서: 모드 매니저 -> 지도 -> 무기 -> 차량 -> 편의성 -> 번역
+# 아래 WorkshopItems / Mods 는 예시로, 필수 유틸 모드 3개만 채워져 있습니다.
+
+WorkshopItems=2694448564;2725216703;3112199765;<지도모드ID들>;<무기모드ID들>;<차량모드ID들>;<편의성모드ID들>;<번역모드ID들>
+Mods=ModManager;ModManagerServer;ModManagerLoadFromCollection;<지도ModID들>;<무기ModID들>;<차량ModID들>;<편의성ModID들>;<번역ModID들>
+
+# --- 아래는 일반 서버 설정 기본값 예시입니다. 의뢰인 요구사항에 맞게 반드시 검토/조정하세요.
+# 이 값들은 확정된 요구사항이 아니라 새 서버를 세팅할 때 흔히 쓰는 표준 기본값입니다.
+
+PVP=true
+PauseEmpty=true
+GlobalChatRoomName=General
+DisplayUserName=true
+ShowFirstAndLastName=false
+SpawnPoint=0,0,0
+SafetySystem=true
+ShowSafety=true
+SafetyToggleTimer=2
+SafetyCooldownTimer=3
+SpawnItems=
+DefaultPort=16261
+UDPPort=16262
+Map=Muldraugh, KY
+DoLuaChecksum=true
+DenyLoginOnOverloadedServer=true
+Public=false
+PublicName=
+PublicDescription=
+MaxPlayers=32
+PingLimit=400
+Open=true
+AutoCreateUserInWhiteList=false
+NoFire=false
+AnnounceDeath=false
+MinutesPerPage=1.0
+SaveWorldEveryMinutes=0
+PlayerSafehouse=true
+AdminSafehouse=false
+SafehouseAllowTrepass=true
+SafehouseAllowFire=true
+SafehouseAllowLoot=false
+SafehouseAllowRespawn=false
+SafehouseDaySurvivedToClaim=0
+SafeHouseRemovalTime=144
+AllowDestructionBySledgehammer=true
+SledgehammerOnlyInSafehouse=false
+
+# NOTE: 위 일반 설정 블록은 참고용 표준값 초안입니다. 실제 서버 성격(PVP 유무, 인원수,
+# 세이프하우스 정책 등)에 맞는 최종값은 의뢰인과 확인 후 확정하세요.
