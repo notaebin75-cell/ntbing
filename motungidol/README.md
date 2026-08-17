@@ -33,6 +33,7 @@ npm run ios      # 또는 npm run android
 | ⑨ | 기도 수첩 (내 기도 / 우리 그룹 토글) | `app/g/[groupId]/(tabs)/prayers.tsx` | 완료 |
 | ⑩ | 캘린더 (이중 레이어) | `app/g/[groupId]/(tabs)/calendar.tsx` | 완료 |
 | + | 날짜 상세 · 그룹 설정(코드 재발급) | `day/[date].tsx`, `settings.tsx` | 완료 |
+| + | 로그인 / 회원가입 | `app/login.tsx` | 완료 |
 
 §4 2차 확장(그룹 동반 기록 / 빛·등불 연출)은 기획대로 MVP 범위 밖이라 넣지 않았다.
 DB 스키마에는 집계 테이블(`group_daily_activity`, `group_milestones`)이 이미 준비돼 있다.
@@ -41,6 +42,8 @@ DB 스키마에는 집계 테이블(`group_daily_activity`, `group_milestones`)�
 
 ```
 app/                     expo-router 라우트 (파일 = 화면)
+  _layout.tsx            루트 스택 + AuthGate (로그인 여부로 라우팅 강제)
+  login.tsx              로그인 / 회원가입 — Supabase 미설정(데모 모드)이면 아예 오지 않는다
   index.tsx              ① 그룹 선택      — 하단 탭 없음
   join.tsx               ② 그룹 참여      — 하단 탭 없음
   g/[groupId]/
@@ -54,6 +57,7 @@ src/
   data/                  타입 · Repository 인터페이스 · Supabase/목 어댑터
   features/bible/        개역한글 조회 (책 메타데이터 + 참조 파서 + 로더)
   features/youtube/      YouTube Data API v3 검색
+  lib/authContext.tsx    인증 상태 (세션 추적 + 로그아웃)
 supabase/                001 스키마(원본) + 002 앱 연동 보강 마이그레이션
 docs/bible-data.md       성경 전체 본문 준비 절차
 ```
@@ -67,14 +71,37 @@ docs/bible-data.md       성경 전체 본문 준비 절차
 
 `src/data/index.ts` 가 환경변수 유무로 자동 선택하므로 화면 코드는 어느 쪽인지 모른다.
 
+## 인증
+
+`app/login.tsx` + `src/lib/authContext.tsx`. 이메일/비밀번호 로그인·회원가입만 지원한다
+(소셜 로그인은 없음).
+
+- **데모 모드(Supabase 미설정)에서는 로그인 화면이 아예 안 나온다.** 인증 상태가 항상
+  signed-in 으로 고정돼 있어 기존과 똑같이 바로 그룹 선택으로 들어간다 — 회귀 없음.
+- **Supabase 가 설정된 경우**: 세션이 없으면 `app/_layout.tsx` 의 `AuthGate` 가 무슨 화면에
+  있든 `/login` 으로 돌려보낸다. 로그인/회원가입에 성공하면 자동으로 그룹 선택으로 넘어간다.
+  로그아웃 버튼은 그룹 선택 화면(①) 우상단에 있다(데모 모드에서는 숨김).
+- 회원가입 시 넘긴 이름은 `auth.signUp` 의 `options.data.display_name` 으로 전달되고,
+  `002_app_support.sql` 의 `handle_new_auth_user` 트리거가 이 값으로 `users` 프로필을
+  자동 생성한다.
+- **주의**: Supabase 프로젝트 기본값은 이메일 확인(Confirm email)이 켜져 있다. 켜진 채로
+  회원가입하면 이메일의 링크를 눌러야 로그인이 된다 — 로컬 개발 중 빠르게 반복하려면
+  Supabase 대시보드 `Authentication > Providers > Email` 에서 꺼두는 것을 권한다.
+
 ## Supabase 연결
 
-1. Supabase 프로젝트 생성
+⚠️ 이 저장소를 만든 클라우드 세션은 아웃바운드 정책상 `supabase.com`/`*.supabase.co` 자체가
+막혀 있어(egress 화이트리스트 방식), 프로젝트 생성도 실제 연결 검증도 그 세션 안에서는
+불가능했다. 아래 절차는 **로컬 환경(직접 사용하는 컴퓨터)** 에서 진행해야 한다.
+
+1. [supabase.com](https://supabase.com) 에서 프로젝트 생성
 2. SQL Editor 에서 **순서대로** 실행
    - `supabase/001_schema.sql` (§13 스키마 원본)
    - `supabase/002_app_support.sql` (**필수** — 아래 참고)
-3. `.env.example` 를 `.env` 로 복사하고 URL / anon key 입력
-4. 앱 재시작 — "데모 데이터" 배지가 사라지면 연결된 것
+3. (선택, 로컬 개발 편의용) `Authentication > Providers > Email` 에서 Confirm email 끄기
+4. `.env.example` 를 `.env` 로 복사하고 프로젝트의 URL / anon key 입력
+   (Supabase 대시보드 `Settings > API` 에서 확인)
+5. 앱 재시작 — 로그인 화면이 뜨면 연결된 것 (데모 배지가 사라지고 회원가입부터 하면 된다)
 
 ### 002 마이그레이션이 반드시 필요한 이유
 
@@ -125,13 +152,19 @@ docs/bible-data.md       성경 전체 본문 준비 절차
 - `supabase/001+002` — PostgreSQL 16 에 실제 적용 후 스모크 테스트 통과.
   일반 사용자 롤로 RLS 격리도 확인: 그룹 외부인은 남의 그룹 기록·기도가 0건으로 보이고,
   남의 그룹에 INSERT 를 시도하면 정책이 거부한다.
-- **미검증**: 실제 Supabase 프로젝트 연동(이 환경에 프로젝트가 없음), iOS/Android 네이티브
-  빌드(웹으로만 확인), YouTube 실제 API 호출(키 없음).
+- 인증 게이트: 가짜 Supabase 환경변수(네트워크 요청 없이 로컬 세션 유무만 확인하는 경로)로
+  두 가지를 확인함 — ① 데모 모드는 회귀 없이 로그인 화면을 건너뛴다 ② Supabase 설정 시
+  세션이 없으면 자동으로 `/login` 으로 이동하고, 로그인/회원가입 폼·모드 전환이 정상 렌더링된다.
+- **미검증**: 실제 Supabase 프로젝트로 회원가입/로그인 전체 흐름(이 환경에서는
+  `supabase.com`/`*.supabase.co` 아웃바운드 자체가 막혀 있어 네트워크 호출을 동반하는
+  검증이 불가능했음 — 위 "Supabase 연결" 절차대로 로컬에서 직접 확인 필요), iOS/Android
+  네이티브 빌드(웹으로만 확인), YouTube 실제 API 호출(키 없음).
 
 ## 다음 단계 후보
 
-1. 인증 화면 (이메일/소셜 로그인) — 현재 데이터 계층은 로그인된 사용자를 전제로 한다
-2. 실제 Supabase 프로젝트에 연결해 어댑터 동작 확인
+1. ~~인증 화면~~ — 완료 (`app/login.tsx`, 위 "인증" 참고)
+2. 실제 Supabase 프로젝트에 연결해 로그인·데이터 흐름 전체를 로컬에서 검증
+   (이 환경에서는 네트워크 정책상 확인 불가 — 위 "Supabase 연결" 절차 참고)
 3. 이미지 업로드를 Supabase Storage 로 연결 (지금은 로컬 URI 를 그대로 들고 있다)
 4. 실시간 피드 (Supabase Realtime 구독)
 5. 말씀 검색 UX 보강 — 지금은 "요한복음 3:16" 참조 입력 방식이다. 본문 키워드 검색이나
