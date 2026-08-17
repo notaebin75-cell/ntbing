@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +21,13 @@ export default function GroupSelectScreen() {
   );
   const { data, error, loading, reload } = useAsync(load, []);
 
+  // 계정 화면에서 닉네임을 바꾸고 돌아왔을 때 헤더에 바로 반영되도록 재조회한다.
+  useFocusEffect(
+    useCallback(() => {
+      reload();
+    }, [reload]),
+  );
+
   const onCreate = async () => {
     setCreating(true);
     try {
@@ -40,16 +47,14 @@ export default function GroupSelectScreen() {
         right={data ? <Avatar name={data.me.display_name} size={38} /> : undefined}
       />
 
-      {/* 로그아웃·비밀번호 변경 등 계정 관련 조작은 전부 계정 화면에 모아둔다 (§ 인증). */}
-      {!isDemoMode() ? (
-        <Pressable
-          onPress={() => router.push('/account')}
-          accessibilityRole="button"
-          style={styles.accountLink}
-        >
-          <Text style={styles.accountLinkText}>계정 · 보안</Text>
-        </Pressable>
-      ) : null}
+      {/*
+        닉네임 변경·로그아웃 등 계정 관련 조작은 전부 계정 화면에 모아둔다 (app/account.tsx).
+        닉네임 변경은 Repository 로만 동작해서 데모 모드에서도 쓸 수 있으므로,
+        이 진입점은 데모 여부와 상관없이 항상 보여준다.
+      */}
+      <Pressable onPress={() => router.push('/account')} accessibilityRole="button" style={styles.accountLink}>
+        <Text style={styles.accountLinkText}>계정 · 보안</Text>
+      </Pressable>
 
       {isDemoMode() ? (
         <View style={styles.demo}>

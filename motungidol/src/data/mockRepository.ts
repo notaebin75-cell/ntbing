@@ -245,6 +245,15 @@ export class MockRepository implements Repository {
     return this.user(this.me);
   }
 
+  async updateDisplayName(displayName: string): Promise<User> {
+    const trimmed = displayName.trim();
+    if (!trimmed) throw new Error('닉네임을 입력해주세요.');
+    const user = this.users.find((u) => u.id === this.me);
+    if (!user) throw new Error('사용자를 찾을 수 없습니다.');
+    user.display_name = trimmed;
+    return { ...user };
+  }
+
   async listMyGroups(): Promise<GroupSummary[]> {
     const myGroupIds = this.memberships.filter((m) => m.user_id === this.me).map((m) => m.group_id);
     return this.groups.filter((g) => myGroupIds.includes(g.id)).map((g) => this.groupSummary(g));

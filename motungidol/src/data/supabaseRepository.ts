@@ -127,6 +127,22 @@ export class SupabaseRepository implements Repository {
     return data as User;
   }
 
+  async updateDisplayName(displayName: string): Promise<User> {
+    const meId = await this.requireUserId();
+    const trimmed = displayName.trim();
+    if (!trimmed) throw new Error('닉네임을 입력해주세요.');
+    // 001_schema.sql 의 users_update_self 정책(id = auth.uid())이 이미 이 업데이트를 허용한다.
+    const data = this.unwrap(
+      await this.db
+        .from('users')
+        .update({ display_name: trimmed })
+        .eq('id', meId)
+        .select('id, display_name, avatar_url')
+        .single(),
+    );
+    return data as User;
+  }
+
   async listMyGroups(): Promise<GroupSummary[]> {
     const meId = await this.requireUserId();
     const rows = this.unwrap(

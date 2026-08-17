@@ -20,6 +20,9 @@ export interface Repository {
   /** 현재 로그인 사용자 */
   getCurrentUser(): Promise<User>;
 
+  /** 내 닉네임(표시 이름) 변경 — 그룹원들에게 이 이름으로 보인다 */
+  updateDisplayName(displayName: string): Promise<User>;
+
   /** ① 그룹 선택 — 내가 속한 그룹 목록 */
   listMyGroups(): Promise<GroupSummary[]>;
 

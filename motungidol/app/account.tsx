@@ -1,25 +1,61 @@
-import { useCallback, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Card, EmptyState, ErrorNotice, Field, Loading, Screen, ScreenHeader } from '@/components/ui';
-import { isDemoMode } from '@/data';
+import { Button, Card, ErrorNotice, Field, Loading, Screen, ScreenHeader } from '@/components/ui';
+import { getRepository, isDemoMode } from '@/data';
 import { getSupabase } from '@/data/supabaseClient';
 import { useAuth } from '@/lib/authContext';
 import { translateAuthError } from '@/lib/authErrors';
 import { useAsync } from '@/lib/useAsync';
-import { colors, spacing, typography } from '@/theme/tokens';
+import { colors, radius, spacing, typography } from '@/theme/tokens';
 
 /**
- * 계정 보안 화면 — 비밀번호 변경, 다른 기기 로그아웃, 이 기기 로그아웃.
+ * 계정 보안 화면.
  *
- * 데모 모드에는 실제 계정이 없으므로 안내만 보여준다(그룹 선택 화면에서 이 화면으로
- * 들어오는 진입점 자체도 데모 모드에서는 숨겨져 있다 — app/index.tsx 참고).
+ * 닉네임 변경은 Repository 를 통해서만 동작해서 데모 모드에서도 그대로 쓸 수 있다.
+ * 반면 비밀번호 변경·기기별 로그아웃은 실제 Supabase 세션이 있어야만 의미가 있는
+ * 기능이라 Supabase 연결 시에만 보여준다.
  */
 export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const { signOut } = useAuth();
   const demo = isDemoMode();
+  const repo = getRepository();
+
+  // --------------------------------------------------------------- 닉네임
+
+  const loadMe = useCallback(() => repo.getCurrentUser(), [repo]);
+  const { data: me, loading: loadingMe, setData: setMe } = useAsync(loadMe, []);
+
+  const [nickname, setNickname] = useState('');
+  useEffect(() => {
+    if (me) setNickname(me.display_name);
+  }, [me]);
+
+  const [nicknameError, setNicknameError] = useState<string | null>(null);
+  const [nicknameNotice, setNicknameNotice] = useState<string | null>(null);
+  const [savingNickname, setSavingNickname] = useState(false);
+
+  const trimmedNickname = nickname.trim();
+  const nicknameUnchanged = !me || trimmedNickname === me.display_name;
+
+  const onSaveNickname = async () => {
+    setNicknameError(null);
+    setNicknameNotice(null);
+    setSavingNickname(true);
+    try {
+      const updated = await repo.updateDisplayName(trimmedNickname);
+      setMe(updated);
+      setNicknameNotice('닉네임을 변경했습니다.');
+    } catch (e) {
+      setNicknameError(e instanceof Error ? e.message : '문제가 생겼습니다.');
+    } finally {
+      setSavingNickname(false);
+    }
+  };
+
+  // ------------------------------------------------------------- 이메일
 
   const loadEmail = useCallback(async () => {
     const db = getSupabase();
@@ -29,18 +65,14 @@ export default function AccountScreen() {
   }, []);
   const { data: email, loading: loadingEmail } = useAsync(loadEmail, []);
 
+  // --------------------------------------------------------- 비밀번호 변경
+
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordNotice, setPasswordNotice] = useState<string | null>(null);
   const [changingPassword, setChangingPassword] = useState(false);
-
-  const [othersError, setOthersError] = useState<string | null>(null);
-  const [othersNotice, setOthersNotice] = useState<string | null>(null);
-  const [signingOutOthers, setSigningOutOthers] = useState(false);
-
-  const [signingOut, setSigningOut] = useState(false);
 
   const onChangePassword = async () => {
     setPasswordError(null);
@@ -86,6 +118,12 @@ export default function AccountScreen() {
     }
   };
 
+  // ------------------------------------------------------------- 세션
+
+  const [othersError, setOthersError] = useState<string | null>(null);
+  const [othersNotice, setOthersNotice] = useState<string | null>(null);
+  const [signingOutOthers, setSigningOutOthers] = useState(false);
+
   const onSignOutOthers = async () => {
     const db = getSupabase();
     if (!db) return;
@@ -106,6 +144,7 @@ export default function AccountScreen() {
     }
   };
 
+  const [signingOut, setSigningOut] = useState(false);
   const onSignOut = async () => {
     setSigningOut(true);
     try {
@@ -116,80 +155,98 @@ export default function AccountScreen() {
     }
   };
 
-  if (demo) {
-    return (
-      <Screen contentStyle={{ paddingTop: insets.top }}>
-        <ScreenHeader title="계정 · 보안" />
-        <EmptyState
-          title="데모 모드에는 계정이 없어요"
-          description="Supabase 에 연결하면 실제 계정으로 비밀번호 변경, 기기별 로그아웃 등을 관리할 수 있어요."
-        />
-      </Screen>
-    );
-  }
-
   return (
     <Screen contentStyle={{ paddingTop: insets.top }}>
       <ScreenHeader title="계정 · 보안" />
 
-      <Card>
-        <Text style={styles.label}>이메일</Text>
-        {loadingEmail ? <Loading /> : <Text style={styles.value}>{email ?? '알 수 없음'}</Text>}
-      </Card>
-
       <Card style={styles.section}>
-        <Text style={styles.sectionTitle}>비밀번호 변경</Text>
-        <Field
-          label="현재 비밀번호"
-          value={currentPassword}
-          onChangeText={setCurrentPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          placeholder="본인 확인용"
-        />
-        <Field
-          label="새 비밀번호"
-          value={newPassword}
-          onChangeText={setNewPassword}
-          secureTextEntry
-          autoCapitalize="none"
-          placeholder="6자 이상"
-        />
-        <Field
-          label="새 비밀번호 확인"
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          secureTextEntry
-          autoCapitalize="none"
-        />
-        {passwordNotice ? <Text style={styles.notice}>{passwordNotice}</Text> : null}
-        {passwordError ? <ErrorNotice message={passwordError} /> : null}
+        <Text style={styles.sectionTitle}>닉네임</Text>
+        <Text style={styles.sectionHint}>그룹원들에게 이 이름으로 보여요.</Text>
+        {loadingMe ? (
+          <Loading />
+        ) : (
+          <Field label="닉네임" value={nickname} onChangeText={setNickname} placeholder="표시할 이름" />
+        )}
+        {nicknameNotice ? <Text style={styles.notice}>{nicknameNotice}</Text> : null}
+        {nicknameError ? <ErrorNotice message={nicknameError} /> : null}
         <Button
-          label="비밀번호 변경"
-          onPress={onChangePassword}
-          loading={changingPassword}
-          disabled={!currentPassword || !newPassword || !confirmPassword}
+          label="닉네임 저장"
+          onPress={onSaveNickname}
+          loading={savingNickname}
+          disabled={!trimmedNickname || nicknameUnchanged}
           variant="secondary"
         />
       </Card>
 
-      <Card style={styles.section}>
-        <Text style={styles.sectionTitle}>로그인 세션</Text>
-        <Text style={styles.sectionHint}>
-          다른 기기(예: 예전에 쓰던 폰)에 로그인 상태가 남아있는 게 걱정되면, 그 기기들만
-          로그아웃시킬 수 있어요. 지금 이 기기는 로그인 상태로 유지됩니다.
-        </Text>
-        {othersNotice ? <Text style={styles.notice}>{othersNotice}</Text> : null}
-        {othersError ? <ErrorNotice message={othersError} /> : null}
-        <Button
-          label="다른 기기에서 모두 로그아웃"
-          onPress={onSignOutOthers}
-          loading={signingOutOthers}
-          variant="secondary"
-        />
-      </Card>
+      {demo ? (
+        <View style={styles.demoNotice}>
+          <Text style={styles.demoNoticeText}>
+            비밀번호 변경, 기기별 로그아웃 등 계정 보안 기능은 Supabase 에 연결된 실제
+            계정에서만 사용할 수 있어요. 지금은 데모 데이터로 실행 중입니다.
+          </Text>
+        </View>
+      ) : (
+        <>
+          <Card>
+            <Text style={styles.label}>이메일</Text>
+            {loadingEmail ? <Loading /> : <Text style={styles.value}>{email ?? '알 수 없음'}</Text>}
+          </Card>
 
-      <Button label="이 기기에서 로그아웃" onPress={onSignOut} loading={signingOut} variant="ghost" />
+          <Card style={styles.section}>
+            <Text style={styles.sectionTitle}>비밀번호 변경</Text>
+            <Field
+              label="현재 비밀번호"
+              value={currentPassword}
+              onChangeText={setCurrentPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              placeholder="본인 확인용"
+            />
+            <Field
+              label="새 비밀번호"
+              value={newPassword}
+              onChangeText={setNewPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              placeholder="6자 이상"
+            />
+            <Field
+              label="새 비밀번호 확인"
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
+            {passwordNotice ? <Text style={styles.notice}>{passwordNotice}</Text> : null}
+            {passwordError ? <ErrorNotice message={passwordError} /> : null}
+            <Button
+              label="비밀번호 변경"
+              onPress={onChangePassword}
+              loading={changingPassword}
+              disabled={!currentPassword || !newPassword || !confirmPassword}
+              variant="secondary"
+            />
+          </Card>
+
+          <Card style={styles.section}>
+            <Text style={styles.sectionTitle}>로그인 세션</Text>
+            <Text style={styles.sectionHint}>
+              다른 기기(예: 예전에 쓰던 폰)에 로그인 상태가 남아있는 게 걱정되면, 그 기기들만
+              로그아웃시킬 수 있어요. 지금 이 기기는 로그인 상태로 유지됩니다.
+            </Text>
+            {othersNotice ? <Text style={styles.notice}>{othersNotice}</Text> : null}
+            {othersError ? <ErrorNotice message={othersError} /> : null}
+            <Button
+              label="다른 기기에서 모두 로그아웃"
+              onPress={onSignOutOthers}
+              loading={signingOutOthers}
+              variant="secondary"
+            />
+          </Card>
+
+          <Button label="이 기기에서 로그아웃" onPress={onSignOut} loading={signingOut} variant="ghost" />
+        </>
+      )}
     </Screen>
   );
 }
@@ -201,4 +258,12 @@ const styles = StyleSheet.create({
   sectionTitle: { ...typography.heading, color: colors.text },
   sectionHint: { ...typography.caption, color: colors.textMuted, lineHeight: 18 },
   notice: { ...typography.label, color: colors.text },
+  demoNotice: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    backgroundColor: colors.surfaceSunken,
+  },
+  demoNoticeText: { ...typography.caption, color: colors.textMuted, lineHeight: 18 },
 });
