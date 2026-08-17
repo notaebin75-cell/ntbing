@@ -9,16 +9,18 @@ import { SAMPLE_VERSES } from './sampleVerses';
  * 확정 사항: 외부 API 를 쓰지 않고 개역한글판(저작권 만료) 전문을 앱에 내장한다 —
  * 무료이고 오프라인에서도 동작하기 때문. 정식 출시 시 개역개정판 라이선스 계약 후 전환(§4.2).
  *
- * 현재 상태: 조회 인터페이스와 로더는 완성돼 있지만, **전체 본문 데이터 파일은 아직
- * 저장소에 없다.** 개역한글 전문을 확보해 `npm run build:bible` 로 변환하면
- * assets/bible/krv.json 이 생성되고, 이 모듈이 자동으로 그것을 사용한다.
- * 데이터가 없는 동안에는 아래 SAMPLE_VERSES(대표 구절 모음)로 동작하므로
- * 화면·저장 플로우는 지금도 그대로 확인할 수 있다.
- *
- * 전체 본문 확보 방법은 docs/bible-data.md 참고.
+ * 전문(66권 31,103절)은 assets/bible/krv.json 에 들어 있다. 출처와 재생성 방법은
+ * docs/bible-data.md 참고. 어떤 이유로 그 파일이 없으면 SAMPLE_VERSES(대표 구절 모음)로
+ * 폴백해서 앱이 죽지 않고 계속 동작한다.
  */
 
 export type VerseRow = { book: string; chapter: number; verse: number; text: string };
+
+/** assets/bible/krv.json 의 구조 — 평면 배열보다 작아서 번들 용량에 유리하다. */
+type BibleBundle = {
+  version: string;
+  books: Record<string, Record<string, Record<string, string>>>;
+};
 
 type VerseIndex = Map<string, string>;
 
@@ -39,11 +41,21 @@ function ensureLoaded(): VerseIndex {
   // 전체 본문이 번들에 있으면 그것을 쓰고, 없으면 샘플로 폴백한다.
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const full = require('../../../assets/bible/krv.json') as VerseRow[];
-    if (Array.isArray(full) && full.length > 0) {
-      index = buildIndex(full);
-      loadedSource = 'full';
-      return index;
+    const bundle = require('../../../assets/bible/krv.json') as BibleBundle;
+    if (bundle?.books) {
+      const map: VerseIndex = new Map();
+      for (const [book, chapters] of Object.entries(bundle.books)) {
+        for (const [chapter, verses] of Object.entries(chapters)) {
+          for (const [verse, text] of Object.entries(verses)) {
+            map.set(`${book}|${chapter}|${verse}`, text);
+          }
+        }
+      }
+      if (map.size > 0) {
+        index = map;
+        loadedSource = 'full';
+        return index;
+      }
     }
   } catch {
     // 번들에 파일이 없다 — 샘플로 진행한다.

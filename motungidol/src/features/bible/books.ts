@@ -7,6 +7,8 @@ export interface BibleBook {
   abbr: string;
   chapters: number;
   testament: 'old' | 'new';
+  /** 같은 책을 가리키는 다른 표기 (사용자 입력·외부 데이터 정규화용) */
+  alt?: string[];
 }
 
 export const BIBLE_BOOKS: BibleBook[] = [
@@ -71,18 +73,29 @@ export const BIBLE_BOOKS: BibleBook[] = [
   { name: '야고보서', abbr: '약', chapters: 5, testament: 'new' },
   { name: '베드로전서', abbr: '벧전', chapters: 5, testament: 'new' },
   { name: '베드로후서', abbr: '벧후', chapters: 3, testament: 'new' },
-  { name: '요한일서', abbr: '요일', chapters: 5, testament: 'new' },
-  { name: '요한이서', abbr: '요이', chapters: 1, testament: 'new' },
-  { name: '요한삼서', abbr: '요삼', chapters: 1, testament: 'new' },
+  { name: '요한일서', abbr: '요일', chapters: 5, testament: 'new', alt: ['요한1서'] },
+  { name: '요한이서', abbr: '요이', chapters: 1, testament: 'new', alt: ['요한2서'] },
+  { name: '요한삼서', abbr: '요삼', chapters: 1, testament: 'new', alt: ['요한3서'] },
   { name: '유다서', abbr: '유', chapters: 1, testament: 'new' },
   { name: '요한계시록', abbr: '계', chapters: 22, testament: 'new' },
 ];
 
-const byName = new Map(BIBLE_BOOKS.map((b) => [b.name, b]));
-const byAbbr = new Map(BIBLE_BOOKS.map((b) => [b.abbr, b]));
+const lookupTable = new Map<string, BibleBook>();
+for (const book of BIBLE_BOOKS) {
+  lookupTable.set(book.name, book);
+  lookupTable.set(book.abbr, book);
+  for (const alt of book.alt ?? []) lookupTable.set(alt, book);
+}
 
+/**
+ * 접두사 매칭용 — 긴 이름을 먼저 시도해야 "요한복음"이 "요"로, "고린도전서"가 "고전"으로
+ * 잘못 끊기지 않는다.
+ */
+const bookNamesLongestFirst = [...lookupTable.keys()].sort((a, b) => b.length - a.length);
+
+/** 정식 명칭·약칭·다른 표기 중 무엇으로 찾아도 같은 책을 돌려준다. */
 export const findBook = (nameOrAbbr: string): BibleBook | undefined =>
-  byName.get(nameOrAbbr) ?? byAbbr.get(nameOrAbbr);
+  lookupTable.get(nameOrAbbr.trim());
 
 /**
  * "요한복음 3:16" / "요 3:16-18" / "시편 23" 형태의 자유 입력을 파싱한다.
@@ -95,18 +108,29 @@ export function parseReference(input: string): {
   verseEnd: number | null;
 } | null {
   const text = input.trim().replace(/\s+/g, ' ');
-  // 앞쪽의 한글 책 이름(공백 포함 가능) + 숫자 장 [: 절[-절]]
-  const match = text.match(/^([가-힣]+)\s*(\d+)(?:\s*[:장]\s*(\d+)(?:\s*[-~]\s*(\d+))?)?/);
-  if (!match) return null;
 
-  const book = findBook(match[1]);
+  // 책 이름부터 확정한다. "요한2서" 처럼 이름 안에 숫자가 들어가는 표기가 있어서
+  // 정규식으로 한글만 떼어내면 "요한" + 2장 으로 잘못 갈라진다.
+  // 가장 긴 이름부터 접두사로 맞춰본다.
+  let book: BibleBook | undefined;
+  let rest = '';
+  for (const candidate of bookNamesLongestFirst) {
+    if (text.startsWith(candidate)) {
+      book = lookupTable.get(candidate);
+      rest = text.slice(candidate.length);
+      break;
+    }
+  }
   if (!book) return null;
 
-  const chapter = Number(match[2]);
+  const match = rest.match(/^\s*(\d+)(?:\s*[:장]\s*(\d+)(?:\s*[-~]\s*(\d+))?)?/);
+  if (!match) return null;
+
+  const chapter = Number(match[1]);
   if (chapter < 1 || chapter > book.chapters) return null;
 
-  const verseStart = match[3] ? Number(match[3]) : null;
-  const verseEnd = match[4] ? Number(match[4]) : null;
+  const verseStart = match[2] ? Number(match[2]) : null;
+  const verseEnd = match[3] ? Number(match[3]) : null;
   if (verseEnd !== null && verseStart !== null && verseEnd < verseStart) return null;
 
   return { book, chapter, verseStart, verseEnd };

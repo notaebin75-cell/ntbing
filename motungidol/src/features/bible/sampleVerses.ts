@@ -1,18 +1,18 @@
 import type { VerseRow } from './index';
 
 /**
- * 개역한글판 대표 구절 샘플.
+ * 개역한글판 대표 구절 샘플 — 폴백 전용.
  *
- * 전체 본문(assets/bible/krv.json)이 아직 저장소에 없기 때문에, 말씀 에디터를 실제로
- * 눌러보고 저장 플로우를 확인할 수 있도록 넣어둔 최소 데이터다.
- * 전체 본문을 넣으면 이 파일은 자동으로 사용되지 않는다 (src/features/bible/index.ts 참고).
+ * 평소에는 전체 본문(assets/bible/krv.json)이 쓰이고 이 파일은 사용되지 않는다.
+ * 번들에서 그 파일이 빠졌을 때 앱이 죽지 않고 최소한으로 동작하게 하는 안전망이다
+ * (src/features/bible/index.ts 참고).
  *
- * ⚠️ 이 본문은 정식 배포본에서 재확인이 필요하다. 실제 출시 데이터는 반드시
- *    docs/bible-data.md 의 절차대로 공인 개역한글 텍스트에서 변환해 쓸 것.
+ * 본문은 전체 데이터와 대조해 일치시켜 두었다 — 손으로 고치지 말고,
+ * 바꿔야 하면 assets/bible/krv.json 에서 다시 뽑아올 것.
  */
 export const SAMPLE_VERSES: VerseRow[] = [
   // 시편 23편
-  { book: '시편', chapter: 23, verse: 1, text: '여호와는 나의 목자시니 내게 부족함이 없으리로다' },
+  { book: '시편', chapter: 23, verse: 1, text: '여호와는 나의 목자시니 내가 부족함이 없으리로다' },
   {
     book: '시편',
     chapter: 23,
@@ -29,7 +29,7 @@ export const SAMPLE_VERSES: VerseRow[] = [
     book: '시편',
     chapter: 23,
     verse: 4,
-    text: '내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다',
+    text: '내가 사망의 음침한 골짜기로 다닐찌라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다',
   },
   {
     book: '시편',
@@ -91,7 +91,7 @@ export const SAMPLE_VERSES: VerseRow[] = [
     book: '마태복음',
     chapter: 5,
     verse: 14,
-    text: '너희는 세상의 빛이라 산 위에 있는 동네가 숨기우지 못할 것이요',
+    text: '너희는 세상의 빛이라 산위에 있는 동네가 숨기우지 못할 것이요',
   },
   {
     book: '마태복음',
@@ -141,7 +141,7 @@ export const SAMPLE_VERSES: VerseRow[] = [
     book: '빌립보서',
     chapter: 4,
     verse: 6,
-    text: '아무 것도 염려하지 말고 오직 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라',
+    text: '아무 것도 염려하지 말고 오직 모든 일에 기도와 간구로, 너희 구할 것을 감사함으로 하나님께 아뢰라',
   },
   {
     book: '빌립보서',
@@ -164,7 +164,7 @@ export const SAMPLE_VERSES: VerseRow[] = [
     book: '이사야',
     chapter: 41,
     verse: 10,
-    text: '두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라 내가 너를 굳세게 하리라 참으로 너를 도와주리라 참으로 나의 의로운 오른손으로 너를 붙들리라',
+    text: '두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라 참으로 나의 의로운 오른손으로 너를 붙들리라',
   },
 
   // 여호수아

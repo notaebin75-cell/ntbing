@@ -26,7 +26,7 @@ npm run ios      # 또는 npm run android
 | ② | 그룹 참여 (초대 링크 / 6자리 코드) | `app/join.tsx` | 완료 |
 | ③ | 그룹 피드 홈 | `app/g/[groupId]/(tabs)/index.tsx` | 완료 |
 | ④ | 기록 유형 선택 | `app/g/[groupId]/(tabs)/record.tsx` | 완료 |
-| ⑤ | 말씀 기록 에디터 | `app/g/[groupId]/editor/[type].tsx` | 완료 (본문 데이터는 아래 참고) |
+| ⑤ | 말씀 기록 에디터 | `app/g/[groupId]/editor/[type].tsx` | 완료 |
 | ⑥ | 찬양 기록 에디터 | 〃 | 완료 |
 | ⑦ | 묵상/일상 에디터 (사진 최대 3장·해시태그) | 〃 | 완료 |
 | ⑧ | 기도 제목 입력 (선택, 스킵 가능) | `app/g/[groupId]/pray.tsx` | 완료 |
@@ -94,14 +94,20 @@ docs/bible-data.md       성경 전체 본문 준비 절차
    남의 그룹에 기도제목을 넣을 수 있었다. → 그룹 멤버십 확인 추가
 6. `records.updated_at` 자동 갱신 트리거, 일부 DELETE/UPDATE 정책 보강
 
-## 성경 본문에 대한 안내
+## 성경 본문
 
-§7 확정대로 외부 API 없이 개역한글 전문을 앱에 내장하는 구조다. 조회 모듈·참조 파서·변환
-스크립트는 완성돼 있으나, **전체 본문 데이터 파일은 저장소에 없다** — 공신력 있는 텍스트를
-직접 확보해야 하는 부분이라 임의로 채우지 않았다.
+§7 확정대로 외부 API 없이 **개역한글 전문(66권 31,103절)을 앱에 내장**했다 —
+`assets/bible/krv.json` (4.4MB). 오프라인에서 동작하고 API 할당량·장애 영향이 없다.
 
-그동안은 대표 구절 샘플(`src/features/bible/sampleVerses.ts`)로 동작하므로 검색·인용·저장
-플로우는 지금도 확인할 수 있다. 전체 본문 준비 절차는 [`docs/bible-data.md`](docs/bible-data.md).
+- 출처: [laisiangtho/bible](https://github.com/laisiangtho/bible) (MIT) 의 `json/88.json`
+- 저작권: 개역한글판은 보호기간 만료. 단 **성명표시·동일성유지** 의무가 남으므로 본문을
+  임의로 고치지 말 것 — 자세한 내용은 [`assets/bible/README.md`](assets/bible/README.md)
+- 검증: 66권·장 수가 `books.ts` 와 정확히 일치(누락·중복 0건), 요 3:16 "저를/멸망치",
+  창 1:3 "가라사대" 로 개역개정이 아닌 개역한글임을 확인
+- 재생성·교체 절차: [`docs/bible-data.md`](docs/bible-data.md) (`npm run build:bible`)
+
+정식 출시 시 개역개정 전환(§4.2)에 대비해, 기록 저장 시 **본문 스냅샷**을 함께 남기므로
+나중에 역본을 바꿔도 과거 기록의 인용문이 뒤바뀌지 않는다.
 
 ## 찬양 검색
 
@@ -115,6 +121,7 @@ docs/bible-data.md       성경 전체 본문 준비 절차
 - Expo 웹 + Playwright 로 전체 플로우 실행 확인: 그룹 선택 → 피드 → [함께해요] 토글 →
   기록 유형 선택 → 말씀 검색·인용 → 저장 → 기도 제목 입력 → 피드 반영 → 기도 수첩 →
   캘린더 이중 레이어. 콘솔 에러 없음.
+- 성경 데이터: 66권 31,103절 적재 확인, 임의 구절 조회 및 에디터 인용 동작 확인.
 - `supabase/001+002` — PostgreSQL 16 에 실제 적용 후 스모크 테스트 통과.
   일반 사용자 롤로 RLS 격리도 확인: 그룹 외부인은 남의 그룹 기록·기도가 0건으로 보이고,
   남의 그룹에 INSERT 를 시도하면 정책이 거부한다.
@@ -124,8 +131,9 @@ docs/bible-data.md       성경 전체 본문 준비 절차
 ## 다음 단계 후보
 
 1. 인증 화면 (이메일/소셜 로그인) — 현재 데이터 계층은 로그인된 사용자를 전제로 한다
-2. 개역한글 전문 데이터 확보 및 변환 (`docs/bible-data.md`)
-3. 실제 Supabase 프로젝트에 연결해 어댑터 동작 확인
-4. 이미지 업로드를 Supabase Storage 로 연결 (지금은 로컬 URI 를 그대로 들고 있다)
-5. 실시간 피드 (Supabase Realtime 구독)
+2. 실제 Supabase 프로젝트에 연결해 어댑터 동작 확인
+3. 이미지 업로드를 Supabase Storage 로 연결 (지금은 로컬 URI 를 그대로 들고 있다)
+4. 실시간 피드 (Supabase Realtime 구독)
+5. 말씀 검색 UX 보강 — 지금은 "요한복음 3:16" 참조 입력 방식이다. 본문 키워드 검색이나
+   장 단위 브라우징이 필요하면 추가
 6. §4.1 그룹 동반 기록 + 빛/등불 연출
