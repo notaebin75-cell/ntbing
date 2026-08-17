@@ -66,6 +66,7 @@ export default function RootLayout() {
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="login" options={{ headerShown: false }} />
             <Stack.Screen name="join" options={{ title: '그룹 참여' }} />
+            <Stack.Screen name="account" options={{ title: '계정 · 보안' }} />
             <Stack.Screen name="g/[groupId]" options={{ headerShown: false }} />
           </Stack>
         </AuthGate>

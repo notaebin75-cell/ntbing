@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar, Button, Card, EmptyState, ErrorNotice, Loading, Screen, ScreenHeader } from '@/components/ui';
 import { getRepository, isDemoMode } from '@/data';
-import { useAuth } from '@/lib/authContext';
 import { useAsync } from '@/lib/useAsync';
 import { colors, spacing, typography } from '@/theme/tokens';
 
@@ -14,9 +13,7 @@ export default function GroupSelectScreen() {
   const router = useRouter();
   const repo = getRepository();
   const insets = useSafeAreaInsets();
-  const { signOut } = useAuth();
   const [creating, setCreating] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
 
   const load = useCallback(
     async () => ({ me: await repo.getCurrentUser(), groups: await repo.listMyGroups() }),
@@ -35,16 +32,6 @@ export default function GroupSelectScreen() {
     }
   };
 
-  const onSignOut = async () => {
-    setSigningOut(true);
-    try {
-      await signOut();
-      // 성공하면 authContext 상태가 바뀌고 루트의 AuthGate 가 /login 으로 보내준다.
-    } finally {
-      setSigningOut(false);
-    }
-  };
-
   return (
     <Screen contentStyle={{ paddingTop: insets.top }}>
       <ScreenHeader
@@ -53,14 +40,14 @@ export default function GroupSelectScreen() {
         right={data ? <Avatar name={data.me.display_name} size={38} /> : undefined}
       />
 
+      {/* 로그아웃·비밀번호 변경 등 계정 관련 조작은 전부 계정 화면에 모아둔다 (§ 인증). */}
       {!isDemoMode() ? (
         <Pressable
-          onPress={onSignOut}
-          disabled={signingOut}
+          onPress={() => router.push('/account')}
           accessibilityRole="button"
-          style={styles.signOut}
+          style={styles.accountLink}
         >
-          <Text style={styles.signOutText}>{signingOut ? '로그아웃 중…' : '로그아웃'}</Text>
+          <Text style={styles.accountLinkText}>계정 · 보안</Text>
         </Pressable>
       ) : null}
 
@@ -105,8 +92,8 @@ const styles = StyleSheet.create({
   groupName: { ...typography.heading, color: colors.text },
   groupMeta: { ...typography.caption, color: colors.textFaint },
   actions: { gap: spacing.md, marginTop: spacing.sm },
-  signOut: { alignSelf: 'flex-start', marginTop: -spacing.sm },
-  signOutText: { ...typography.caption, color: colors.textFaint },
+  accountLink: { alignSelf: 'flex-start', marginTop: -spacing.sm },
+  accountLinkText: { ...typography.caption, color: colors.textFaint },
   demo: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,

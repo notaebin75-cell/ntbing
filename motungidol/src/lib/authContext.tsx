@@ -16,7 +16,15 @@ type AuthStatus = 'loading' | 'signed-in' | 'signed-out';
 
 interface AuthContextValue {
   status: AuthStatus;
-  /** 데모 모드에서는 세션이 없어 아무 일도 하지 않는다. */
+  /**
+   * 현재 기기에서만 로그아웃한다 (데모 모드에서는 세션이 없어 아무 일도 하지 않는다).
+   *
+   * 주의: supabase-js 의 `auth.signOut()` 은 인자를 안 주면 기본값이 'global' 이라
+   * 그룹원이 여러 기기에서 로그인해 있어도 전부 로그아웃돼 버린다. 일반적인 "로그아웃"
+   * 버튼 기대 동작과 다르므로 반드시 `{ scope: 'local' }` 를 명시해야 한다.
+   * 다른 기기를 전부 로그아웃시키는 기능은 계정 보안 화면(app/account.tsx)의
+   * "다른 기기에서 모두 로그아웃"(scope: 'others')이 따로 담당한다.
+   */
   signOut: () => Promise<void>;
 }
 
@@ -49,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     if (demo) return;
-    await getSupabase()?.auth.signOut();
+    await getSupabase()?.auth.signOut({ scope: 'local' });
   };
 
   const value = useMemo(() => ({ status, signOut }), [status]);

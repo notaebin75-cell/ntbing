@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, ErrorNotice, Field, Screen, Toggle } from '@/components/ui';
 import { getSupabase } from '@/data/supabaseClient';
+import { translateAuthError } from '@/lib/authErrors';
 import { colors, spacing, typography } from '@/theme/tokens';
 
 /**
@@ -143,14 +144,6 @@ export default function LoginScreen() {
       />
     </Screen>
   );
-}
-
-function translateAuthError(message: string): string {
-  if (/invalid login credentials/i.test(message)) return '이메일 또는 비밀번호가 올바르지 않습니다.';
-  if (/email not confirmed/i.test(message)) return '이메일 확인이 필요합니다. 받은 메일함을 확인해주세요.';
-  if (/user already registered/i.test(message)) return '이미 가입된 이메일입니다. 로그인해주세요.';
-  if (/password should be at least/i.test(message)) return '비밀번호는 6자 이상이어야 합니다.';
-  return message;
 }
 
 const styles = StyleSheet.create({
